@@ -26,10 +26,10 @@ export const seedSuperAdmin = async () => {
 
 
     const superAdminInfo: IUser = {
-        name: "TicketFlow - Super Admin",
+        name: "Avijat Home Solution - Super Admin",
         email: envVars.SUPER_ADMIN_EMAIL,
         password: hashPassword,
-        bio: "I am the super admin of TicketFlow.",
+        bio: "I am the super admin of Avijat Home Solution.",
         interests: ["Management", "Technology", "Events"],
         location: "Headquarters",
         role: UserRole.SUPERADMIN,
