@@ -14,15 +14,6 @@ export const createUserZodSchema = z.object({
   password: z
     .string({ error: "Password must be a string" })
     .min(8, { message: "Password must be at least 8 characters long" }),
-  // .regex(/^(?=.*[A-Z])/, "One uppercase letter required")
-  // .regex(/^(?=.*[a-z])/, "One lowercase letter required")
-  // .regex(/^(?=.*[!@#$%^&*])/, "One special char required")
-  // .regex(/^(?=.*\d)/, "One number required"),
-  bio: z.string().max(500).optional(),
-  interests: z.array(z.string()).optional(),
-  location: z.string().optional(),
-  role: z.nativeEnum(UserRole).optional(),
-  profileImg: z.string().optional(),
 });
 
 export const updateUserZodSchema = z.object({
@@ -30,8 +21,4 @@ export const updateUserZodSchema = z.object({
   email: z.string().email().optional(),
   role: z.nativeEnum(UserRole).optional(),
   status: z.nativeEnum(UserStatus).optional(),
-  profileImg: z.string().optional(),
-  bio: z.string().max(500).optional(),
-  interests: z.array(z.string()).optional(),
-  location: z.string().optional(),
 });

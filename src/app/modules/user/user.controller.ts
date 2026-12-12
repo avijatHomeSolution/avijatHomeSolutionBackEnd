@@ -47,7 +47,6 @@ export const UserController = {
         req.params.userId as string,
         payload.status,
         userId,
-        role
       );
 
       sendResponse(res, {

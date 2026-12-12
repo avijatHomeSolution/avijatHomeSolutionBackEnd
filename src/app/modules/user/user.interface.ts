@@ -21,9 +21,6 @@ export interface IUser {
   password?: string;
   role?: UserRole;
   status?: UserStatus;
-  
-  
-
   isPasswordResetTokenUsed?: boolean;
   isDeleted: boolean;
   createdAt?: Date;

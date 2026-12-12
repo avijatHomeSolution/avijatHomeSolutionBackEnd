@@ -9,7 +9,7 @@ export const UserService = {
   getAllUsers: async (query: Record<string, unknown>) => {
     const usersQueryBuilder = new QueryBuilder(
       User.find({
-        role: { $nin: [UserRole.ADMIN, UserRole.SUPERADMIN] },
+        role: { $nin: [UserRole.ADMIN, UserRole.ADMIN] },
         isDeleted: false,
       }),
       query
@@ -53,7 +53,6 @@ export const UserService = {
     targetUserId: string,
     newStatus: UserStatus,
     updaterId: string,
-    updaterRole: UserRole
   ) => {
     const targetUser = await User.findById(targetUserId);
 
@@ -70,17 +69,10 @@ export const UserService = {
 
     const targetUserRole = targetUser.role as UserRole;
 
-    if (targetUserRole === UserRole.SUPERADMIN) {
+    if (targetUserRole === UserRole.ADMIN) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "Operation forbidden. Cannot modify the status of a Super Admin."
-      );
-    }
-
-    if (targetUserRole === UserRole.ADMIN && updaterRole === UserRole.ADMIN) {
-      throw new AppError(
-        StatusCodes.FORBIDDEN,
-        "An Admin cannot modify the status of another Admin."
+        "Operation forbidden. Cannot modify the status of an Admin."
       );
     }
 
@@ -102,17 +94,16 @@ export const UserService = {
     }
 
     if (
-      userToUpdate.role === UserRole.SUPERADMIN &&
-      currentUserRole !== UserRole.SUPERADMIN
+      userToUpdate.role === UserRole.ADMIN &&
+      currentUserRole !== UserRole.ADMIN
     ) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "Access Denied! Only a Super Admin can modify Super Admin accounts."
+        "Access Denied! Only an Admin can modify Admin accounts."
       );
     }
 
     if (
-      currentUserRole !== UserRole.SUPERADMIN &&
       currentUserRole !== UserRole.ADMIN
     ) {
       if (payload.role || payload.status || payload.email) {
@@ -139,25 +130,25 @@ export const UserService = {
     }
 
     if (
-      userToDelete.role === UserRole.SUPERADMIN &&
-      currentUserRole !== UserRole.SUPERADMIN
+      userToDelete.role === UserRole.ADMIN &&
+      currentUserRole !== UserRole.ADMIN
     ) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "Access Denied! Only a Super Admin can delete another Super Admin."
+        "Access Denied! Only an Admin can delete another Admin."
       );
     }
 
-    if (userToDelete.role === UserRole.SUPERADMIN) {
-      const activeSuperAdminCount = await User.countDocuments({
-        role: UserRole.SUPERADMIN,
+    if (userToDelete.role === UserRole.ADMIN) {
+      const activeAdminCount = await User.countDocuments({
+        role: UserRole.ADMIN,
         isDeleted: false,
       });
 
-      if (activeSuperAdminCount <= 1) {
+      if (activeAdminCount <= 1) {
         throw new AppError(
           StatusCodes.CONFLICT,
-          "Operation Blocked! You cannot delete the only remaining Super Admin."
+          "Operation Blocked! You cannot delete the only remaining Admin."
         );
       }
     }
