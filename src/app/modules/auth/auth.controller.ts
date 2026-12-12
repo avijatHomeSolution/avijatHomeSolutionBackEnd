@@ -20,4 +20,22 @@ export const AuthController = {
       },
     });
   }),
+
+  credentialLogin: catchAsync(async (req: TRequest, res: TResponse) => {
+    const payload = req.body;
+
+    const { accessToken, refreshToken, user } =
+      await AuthServices.credentialLogin(payload);
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: "Logged in successfully",
+      data: {
+        user,
+        accessToken,
+        refreshToken,
+      },
+    });
+  }),
 };

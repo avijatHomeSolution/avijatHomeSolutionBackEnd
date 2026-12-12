@@ -3,14 +3,15 @@ import { validateRequest } from "../../middleware/validateRequest";
 import { createUserZodSchema } from "../user/user.validation";
 import { AuthController } from "./auth.controller";
 
-
-
-
 const router = Router();
 
+router.post(
+  "/register",
+  validateRequest(createUserZodSchema),
+  AuthController.createUser,
+);
 
-router.post("/register", validateRequest(createUserZodSchema), AuthController.createUser);
 
+router.post("/login", AuthController.credentialLogin);
 
-
-export const  AuthRoutes = router;
+export const AuthRoutes = router;
