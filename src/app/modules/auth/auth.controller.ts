@@ -4,6 +4,7 @@ import { TRequest, TResponse } from "../../types/global";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { AuthServices } from "./auth.service";
+import { envVars } from "../../config/env";
 
 export const AuthController = {
   createUser: catchAsync(async (req: TRequest, res: TResponse) => {
@@ -65,7 +66,6 @@ export const AuthController = {
     const token = rawToken.startsWith("Bearer ")
       ? rawToken.slice(7).trim()
       : rawToken.trim();
-   
 
     await AuthServices.resetPassword(req.body, token);
 
@@ -73,6 +73,27 @@ export const AuthController = {
       statusCode: StatusCodes.OK,
       success: true,
       message: "Password reset successfully",
+      data: null,
+    });
+  }),
+
+  logout: catchAsync(async (req: TRequest, res: TResponse) => {
+    res.clearCookie("accessToken", {
+      httpOnly: true, // Safer from XSS
+      secure: envVars.NODE_ENV === "production", // Only sends over HTTPS on production
+      sameSite: "none",
+    });
+
+    res.clearCookie("refreshToken", {
+      httpOnly: true, // Safer from XSS
+      secure: envVars.NODE_ENV === "production", // Only sends over HTTPS on production
+      sameSite: "none",
+    });
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: "User Logged Out Successfully",
       data: null,
     });
   }),

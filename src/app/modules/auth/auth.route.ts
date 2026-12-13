@@ -15,5 +15,6 @@ router.post(
 router.post("/login", AuthController.credentialLogin);
 router.post("/forgot-password", AuthController.forgotPassword);
 router.post("/reset-password", AuthController.resetPassword);
+router.post("/logout", AuthController.logout);
 
 export const AuthRoutes = router;
