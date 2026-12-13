@@ -1,4 +1,5 @@
 import { StatusCodes } from "http-status-codes";
+import { AppError } from "../../errorHelpers/AppError";
 import { TRequest, TResponse } from "../../types/global";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
@@ -36,6 +37,43 @@ export const AuthController = {
         accessToken,
         refreshToken,
       },
+    });
+  }),
+
+  forgotPassword: catchAsync(async (req: TRequest, res: TResponse) => {
+    const { email } = req.body;
+
+    const resetLink = await AuthServices.forgotPassword(email);
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: "Password reset link sent successfully",
+      data: resetLink,
+    });
+  }),
+
+  resetPassword: catchAsync(async (req: TRequest, res: TResponse) => {
+    const rawToken = (req.body.token || req.headers.authorization) as
+      | string
+      | undefined;
+
+    if (!rawToken) {
+      throw new AppError(StatusCodes.BAD_REQUEST, "Reset token is required!");
+    }
+
+    const token = rawToken.startsWith("Bearer ")
+      ? rawToken.slice(7).trim()
+      : rawToken.trim();
+   
+
+    await AuthServices.resetPassword(req.body, token);
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: "Password reset successfully",
+      data: null,
     });
   }),
 };

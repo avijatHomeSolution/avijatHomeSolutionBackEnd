@@ -1,9 +1,13 @@
-import { StatusCodes } from "http-status-codes";
-import { AppError } from "../../errorHelpers/AppError";
-import { IUser } from "../user/user.interface";
-import { User } from "../user/user.model";
 import bcrypt from "bcryptjs";
+import { StatusCodes } from "http-status-codes";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { envVars } from "../../config/env";
+import { AppError } from "../../errorHelpers/AppError";
+import { sendEmail } from "../../utils/sendEmail";
 import { createUserToken } from "../../utils/userToken";
+import { IUser, UserStatus } from "../user/user.interface";
+import { User } from "../user/user.model";
+import { forgotPasswordTemplate } from "../../utils/template/forgotPassword";
 
 export const AuthServices = {
   createUser: async (payload: IUser) => {
@@ -50,5 +54,112 @@ export const AuthServices = {
         email: user.email,
       },
     };
+  },
+
+  forgotPassword: async (email: string) => {
+    const isUserExist = await User.findOne({ email });
+
+    if (!isUserExist) {
+      throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+    }
+
+    if (isUserExist.status === UserStatus.PENDING) {
+      throw new AppError(
+        StatusCodes.BAD_REQUEST,
+        "You are not verified user. Please verified your email first",
+      );
+    }
+
+    // check if user is InActive or Blocked
+    if (isUserExist.status === UserStatus.BLOCKED) {
+      throw new AppError(
+        StatusCodes.FORBIDDEN,
+        `Your account is currently ${isUserExist.status}, please contact our support team.`,
+      );
+    }
+
+    // check if user  Deleted
+    if (isUserExist.isDeleted) {
+      throw new AppError(StatusCodes.FORBIDDEN, "User is deleted.");
+    }
+
+    const jwtPayload = {
+      userId: isUserExist._id,
+      email: isUserExist.email,
+      role: isUserExist.role,
+    };
+
+    const resetToken = jwt.sign(jwtPayload, envVars.JWT.JWT_ACCESS_SECRET, {
+      expiresIn: "15m",
+    });
+
+    const frontendUrl =
+      envVars.NODE_ENV === "production"
+        ? envVars.FRONTEND_URL
+        : envVars.LOCAL_FRONTEND_URL;
+
+    const resetUILink = `${frontendUrl}/reset-password?id=${isUserExist._id}&token=${resetToken}`;
+
+    isUserExist.isPasswordResetTokenUsed = false;
+
+    const html = forgotPasswordTemplate({
+      name: isUserExist.name,
+      resetToken: resetToken,
+      resetUILink: resetUILink,
+    });
+
+    sendEmail({
+      to: isUserExist.email,
+      subject: "Forgot Password - Reset Your Password",
+      templateData: html,
+    });
+
+    await isUserExist.save();
+  },
+
+  resetPassword: async (
+    payload: { id: string; password: string },
+    token: string,
+  ) => {
+    const decoded = jwt.verify(
+      token,
+      envVars.JWT.JWT_ACCESS_SECRET as string,
+    ) as JwtPayload;
+
+
+    if (
+      payload.id !==
+      (decoded.userId as string)
+    ) {
+      throw new AppError(StatusCodes.FORBIDDEN, "You are forbidden!");
+    }
+
+    const user = await User.findById(decoded.userId || payload.id)
+
+
+    if (!user) {
+      throw new AppError(StatusCodes.NOT_FOUND, "This user is not found !");
+    }
+
+
+    if (user?.isDeleted) {
+      throw new AppError(StatusCodes.FORBIDDEN, "This user is deleted !");
+    }
+
+
+    if (user?.status === "blocked") {
+      throw new AppError(StatusCodes.FORBIDDEN, "This user is blocked ! !");
+    }
+
+    const newHashedPassword = await bcrypt.hash(
+      payload.password,
+      Number(envVars.BCRYPT_SALT_ROUND),
+    );
+
+    await User.findByIdAndUpdate(user._id, {
+      password: newHashedPassword,
+      needsPasswordChange: false,
+      passwordChangedAt: new Date(),
+    });
   },
 };

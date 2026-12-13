@@ -19,6 +19,11 @@ interface ENVCONFIG {
 
   ADMIN_EMAIL: string;
   ADMIN_PASSWORD: string;
+
+  EMAIL_SENDER: {
+    RESEND_API_KEY: string;
+    RESEND_FROM_EMAIL: string;
+  };
 }
 
 const loadEnvVariable = (): ENVCONFIG => {
@@ -39,6 +44,9 @@ const loadEnvVariable = (): ENVCONFIG => {
 
     "ADMIN_EMAIL",
     "ADMIN_PASSWORD",
+
+    "RESEND_API_KEY",
+    "RESEND_FROM_EMAIL",
   ];
 
   requiredEnvVariables.forEach((key) => {
@@ -58,6 +66,11 @@ const loadEnvVariable = (): ENVCONFIG => {
 
     ADMIN_EMAIL: process.env.ADMIN_EMAIL as string,
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD as string,
+
+    EMAIL_SENDER: {
+      RESEND_API_KEY: process.env.RESEND_API_KEY as string,
+      RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL as string,
+    },
 
     JWT: {
       JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET as string,
