@@ -14,7 +14,7 @@ export const AdminController = {
     sendResponse(res, {
       statusCode: StatusCodes.OK,
       success: true,
-      message: "Logged in successfully",
+      message: "Admin Logged in successfully",
       data: {
         user,
         accessToken,
