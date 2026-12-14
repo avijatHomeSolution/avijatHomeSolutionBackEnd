@@ -5,7 +5,7 @@ import { envVars } from "../../config/env";
 import { AppError } from "../../errorHelpers/AppError";
 import { sendEmail } from "../../utils/sendEmail";
 import { createUserToken } from "../../utils/userToken";
-import { IUser, UserStatus } from "../user/user.interface";
+import { IUser, UserRole, UserStatus } from "../user/user.interface";
 import { User } from "../user/user.model";
 import { forgotPasswordTemplate } from "../../utils/template/forgotPassword";
 
@@ -31,6 +31,13 @@ export const AuthServices = {
       throw new AppError(StatusCodes.NOT_FOUND, "User not found");
     }
 
+    if (user.role !== UserRole.USER) {
+      throw new AppError(
+        StatusCodes.FORBIDDEN,
+        "Please use the admin login portal.",
+      );
+    }
+
     const isPasswordMatched = await bcrypt.compare(
       payload.password as string,
       user.password as string,
@@ -48,11 +55,7 @@ export const AuthServices = {
     return {
       accessToken,
       refreshToken,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-      },
+      user,
     };
   },
 
@@ -98,7 +101,7 @@ export const AuthServices = {
         ? envVars.FRONTEND_URL
         : envVars.LOCAL_FRONTEND_URL;
 
-    const resetUILink = `${frontendUrl}/reset-password?id=${isUserExist._id}&token=${resetToken}`;
+    const resetUILink = `${frontendUrl}/auth/reset-password?id=${isUserExist._id}&token=${resetToken}`;
 
     isUserExist.isPasswordResetTokenUsed = false;
 

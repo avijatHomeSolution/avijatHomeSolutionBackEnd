@@ -16,7 +16,7 @@ const userSchema = new Schema<IUser, UserModel>(
     status: {
       type: String,
       enum: [...Object.values(UserStatus)],
-      default: UserStatus.ACTIVE,
+      default: UserStatus.PENDING,
     },
 
     isPasswordResetTokenUsed: { type: Boolean, default: false },

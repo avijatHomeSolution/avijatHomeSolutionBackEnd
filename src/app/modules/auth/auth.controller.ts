@@ -55,7 +55,7 @@ export const AuthController = {
   }),
 
   resetPassword: catchAsync(async (req: TRequest, res: TResponse) => {
-    const rawToken = (req.body.token || req.headers.authorization) as
+    const rawToken = (req.body.token || req.headers.authorization || req.cookies.token) as
       | string
       | undefined;
 
