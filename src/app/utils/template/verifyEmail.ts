@@ -83,7 +83,7 @@ export const verifyEmailTemplate = ({
 
               <p style="margin:0;font-size:12px;line-height:1.7;color:#64748B;">
                 This verification code will expire in
-                <strong style="color:#263746;">15 minutes.</strong>
+                <strong style="color:#263746;">10 minutes.</strong>
                 Please do not share this code with anyone.
                 If you didn't create an account with us, you can safely ignore this email.
               </p>

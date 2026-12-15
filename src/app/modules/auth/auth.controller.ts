@@ -5,6 +5,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { AuthServices } from "./auth.service";
 import { envVars } from "../../config/env";
+import { setAuthCookie } from "../../utils/setCookie";
 
 export const AuthController = {
   createUser: catchAsync(async (req: TRequest, res: TResponse) => {
@@ -19,6 +20,9 @@ export const AuthController = {
       data: {
         _id: user._id,
         name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status,
       },
     });
   }),
@@ -53,6 +57,8 @@ export const AuthController = {
 
     const { accessToken, refreshToken, user } =
       await AuthServices.credentialLogin(payload);
+
+    setAuthCookie(res, { accessToken, refreshToken });
 
     sendResponse(res, {
       statusCode: StatusCodes.OK,
