@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import app from "./app";
 import { envVars } from "./app/config/env";
 import { seedSuperAdmin } from "./app/utils/seedAdmin";
+import { connectRedis } from "./app/config/redis.config";
 
 let server: http.Server;
 
@@ -13,6 +14,10 @@ const startServer = async () => {
   try {
     await mongoose.connect(`${envVars.DATABASE_URL}`);
     console.log("✅ MongoDB Connected Successfully");
+
+
+    await connectRedis();
+    console.log("✅ Redis Connected Successfully");
 
     await seedSuperAdmin();
 

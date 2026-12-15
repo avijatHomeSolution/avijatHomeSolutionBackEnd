@@ -13,6 +13,8 @@ router.post(
 
 
 router.post("/login", AuthController.credentialLogin);
+router.post("/verify-email", AuthController.verifyUser);
+router.post("/resend-verification-code", AuthController.resendVerificationOtp);
 router.post("/forgot-password", AuthController.forgotPassword);
 router.post("/reset-password", AuthController.resetPassword);
 router.post("/logout", AuthController.logout);

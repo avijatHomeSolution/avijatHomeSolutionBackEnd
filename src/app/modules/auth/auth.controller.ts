@@ -15,11 +15,36 @@ export const AuthController = {
     sendResponse(res, {
       statusCode: StatusCodes.CREATED,
       success: true,
-      message: "Account created successfully",
+      message: "Email verification code sent successfully",
       data: {
         _id: user._id,
         name: user.name,
       },
+    });
+  }),
+
+  verifyUser: catchAsync(async (req: TRequest, res: TResponse) => {
+
+     await AuthServices.verifyUser(req.body.email, req.body.otp);
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: "Email verified successfully!",
+      data: null,
+    });
+  }),
+
+  resendVerificationOtp: catchAsync(async (req: TRequest, res: TResponse) => {
+    const { email } = req.body; 
+
+    await AuthServices.resendVerificationOtp(email);
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: "New verification code sent successfully",
+      data: null,
     });
   }),
 
@@ -55,9 +80,9 @@ export const AuthController = {
   }),
 
   resetPassword: catchAsync(async (req: TRequest, res: TResponse) => {
-    const rawToken = (req.body.token || req.headers.authorization || req.cookies.token) as
-      | string
-      | undefined;
+    const rawToken = (req.body.token ||
+      req.headers.authorization ||
+      req.cookies.token) as string | undefined;
 
     if (!rawToken) {
       throw new AppError(StatusCodes.BAD_REQUEST, "Reset token is required!");
