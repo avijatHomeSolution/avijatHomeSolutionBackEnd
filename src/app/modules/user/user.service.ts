@@ -6,13 +6,39 @@ import { IUser, UserRole, UserStatus } from "./user.interface";
 import { User } from "./user.model";
 
 export const UserService = {
+  createUserByAdmin: async (payload: Pick<IUser, "name" | "email" | "password">) => {
+    const existingUser = await User.findOne({ email: payload.email });
+
+    if (existingUser) {
+      throw new AppError(
+        StatusCodes.CONFLICT,
+        "An account with this email already exists.",
+      );
+    }
+
+    const user = await User.create({
+      ...payload,
+      role: UserRole.USER,
+      status: UserStatus.ACTIVE,
+      isDeleted: false,
+    });
+
+    return {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+    };
+  },
+
   getAllUsers: async (query: Record<string, unknown>) => {
     const usersQueryBuilder = new QueryBuilder(
       User.find({
         role: { $nin: [UserRole.ADMIN, UserRole.ADMIN] },
         isDeleted: false,
       }),
-      query
+      query,
     )
       .search(userSearchableFields)
       .filter()
@@ -63,7 +89,7 @@ export const UserService = {
     if (targetUserId === updaterId) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "You cannot modify your own status through this endpoint."
+        "You cannot modify your own status through this endpoint.",
       );
     }
 
@@ -72,7 +98,7 @@ export const UserService = {
     if (targetUserRole === UserRole.ADMIN) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "Operation forbidden. Cannot modify the status of an Admin."
+        "Operation forbidden. Cannot modify the status of an Admin.",
       );
     }
 
@@ -85,7 +111,7 @@ export const UserService = {
   updateUserInfo: async (
     userId: string,
     payload: Partial<IUser>,
-    currentUserRole: string
+    currentUserRole: string,
   ) => {
     const userToUpdate = await User.findById(userId);
 
@@ -99,17 +125,15 @@ export const UserService = {
     ) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "Access Denied! Only an Admin can modify Admin accounts."
+        "Access Denied! Only an Admin can modify Admin accounts.",
       );
     }
 
-    if (
-      currentUserRole !== UserRole.ADMIN
-    ) {
+    if (currentUserRole !== UserRole.ADMIN) {
       if (payload.role || payload.status || payload.email) {
         throw new AppError(
           StatusCodes.FORBIDDEN,
-          "You cannot update sensitive fields (Role, Status, Email)"
+          "You cannot update sensitive fields (Role, Status, Email)",
         );
       }
     }
@@ -135,7 +159,7 @@ export const UserService = {
     ) {
       throw new AppError(
         StatusCodes.FORBIDDEN,
-        "Access Denied! Only an Admin can delete another Admin."
+        "Access Denied! Only an Admin can delete another Admin.",
       );
     }
 
@@ -148,7 +172,7 @@ export const UserService = {
       if (activeAdminCount <= 1) {
         throw new AppError(
           StatusCodes.CONFLICT,
-          "Operation Blocked! You cannot delete the only remaining Admin."
+          "Operation Blocked! You cannot delete the only remaining Admin.",
         );
       }
     }

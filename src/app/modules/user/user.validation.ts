@@ -1,24 +1,25 @@
 import { z } from "zod";
+import {
+  EMAIL_SCHEMA,
+  NAME_SCHEMA,
+  PASSWORD_SCHEMA,
+} from "../../validation/custom.validation";
 import { UserRole, UserStatus } from "./user.interface";
 
 export const createUserZodSchema = z.object({
-  name: z
-    .string({ error: "Name must be a string" })
-    .min(3, { message: "Name must be at least 3 characters long" })
-    .max(50, { message: "Name cannot exceed 50 characters" }),
+  name: NAME_SCHEMA,
 
-  email: z
-    .string({ error: "Email must be a string" })
-    .email({ message: "Invalid email address" }),
+  email: EMAIL_SCHEMA,
 
-  password: z
-    .string({ error: "Password must be a string" })
-    .min(8, { message: "Password must be at least 8 characters long" }),
+  password: PASSWORD_SCHEMA,
 });
 
 export const updateUserZodSchema = z.object({
-  name: z.string().optional(),
-  email: z.string().email().optional(),
+  name: NAME_SCHEMA.optional(),
+  email: EMAIL_SCHEMA.optional(),
   role: z.nativeEnum(UserRole).optional(),
-  status: z.nativeEnum(UserStatus).optional(),
+});
+
+export const updateUserStatusZodSchema = z.object({
+  status: z.nativeEnum(UserStatus),
 });

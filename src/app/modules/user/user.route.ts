@@ -3,9 +3,21 @@ import { checkAuth } from "../../middleware/checkAuth";
 import { validateRequest } from "../../middleware/validateRequest";
 import { UserController } from "./user.controller";
 import { UserRole } from "./user.interface";
-import { updateUserZodSchema } from "./user.validation";
+import {
+  createUserZodSchema,
+  updateUserStatusZodSchema,
+  updateUserZodSchema,
+} from "./user.validation";
 
 const router = Router();
+
+
+router.post(
+  "/",
+  checkAuth(UserRole.ADMIN),
+  validateRequest(createUserZodSchema),
+  UserController.createUserByAdmin
+);
 
 router.get("/", checkAuth(UserRole.ADMIN), UserController.getAllUsers);
 router.get(
@@ -16,6 +28,7 @@ router.get(
 router.patch(
   "/:userId/userStatus",
   checkAuth(UserRole.ADMIN),
+  validateRequest(updateUserStatusZodSchema),
   UserController.updateUserStatus
 );
 router.patch(

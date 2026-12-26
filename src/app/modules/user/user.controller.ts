@@ -7,6 +7,22 @@ import { UserService } from "./user.service";
 import { JwtPayload } from "jsonwebtoken";
 
 export const UserController = {
+
+createUserByAdmin: catchAsync(
+  async (req: TRequest, res: TResponse) => {
+    const payload = req.body;
+
+    const user = await UserService.createUserByAdmin(payload);
+
+    sendResponse(res, {
+      statusCode: StatusCodes.CREATED,
+      success: true,
+      message: "User created successfully",
+      data: user,
+    });
+  }
+),
+
   getAllUsers: catchAsync(
     async (req: TRequest, res: TResponse, next: TNext) => {
       const query = req.query;
